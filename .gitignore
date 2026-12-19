@@ -1,0 +1,21 @@
+# 依赖包（本项目无需依赖，保留规则以备扩展）
+node_modules/
+
+# 操作系统生成的隐藏文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.swp
+
+# 编辑器 / IDE 个人配置
+.vscode/
+.idea/
+
+# WorkBuddy 工作缓存（非交付物，不提交）
+.workbuddy/
+
+# 注意：images/ 目录是作业交付物（软件截图、参考图），必须提交，切勿忽略

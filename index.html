@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>进制转换器 · 计算机科学基础概念可视化</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --ink:#1e293b;
+    --ink-2:#64748b;
+    --line:#e2e8f0;
+    --primary:#4f46e5;
+    --primary-d:#4338ca;
+    --accent:#0891b2;
+    --ok:#059669;
+    --warn:#dc2626;
+    --chip:#eef2ff;
+    --shadow:0 8px 30px rgba(15,23,42,.08);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+
+  /* 头部 */
+  header.hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#0891b2 100%);color:#fff;border-radius:20px;padding:30px 34px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:rgba(255,255,255,.08);border-radius:50%}
+  header.hero h1{margin:0;font-size:28px;letter-spacing:.5px}
+  header.hero p{margin:8px 0 0;opacity:.9;font-size:14px}
+  .hero-badge{display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:999px;font-size:12px}
+
+  /* 卡片 */
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:24px;margin-top:20px;border:1px solid var(--line)}
+  .card h2{margin:0 0 18px;font-size:17px;display:flex;align-items:center;gap:10px}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--chip);color:var(--primary);font-size:13px;font-weight:700}
+  .card h3{margin:22px 0 10px;font-size:14px;color:var(--ink-2);font-weight:600}
+
+  /* 输入区 */
+  .io-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end}
+  .field label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+  .field select,.field input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink);outline:none;transition:.2s}
+  .field select:focus,.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .field input{font-family:var(--mono);letter-spacing:.5px}
+  .swap{height:46px;width:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--primary);font-size:18px;transition:.2s}
+  .swap:hover{background:var(--chip);transform:rotate(180deg)}
+  .quick{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .quick span{font-size:12px;color:var(--ink-2);margin-right:2px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink-2);transition:.2s}
+  .chip:hover,.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-d)}
+  .btn-ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+  .err{color:var(--warn);font-size:13px;margin-top:12px;min-height:20px}
+
+  /* 结果 */
+  .result-box{background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1.5px solid #c7d2fe;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .result-val{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--primary-d);word-break:break-all;line-height:1.3}
+  .result-val sub{font-size:14px;color:var(--ink-2);font-weight:600}
+  .result-meta{font-size:12px;color:var(--ink-2);margin-top:6px}
+  .copy-btn{border:1.5px solid var(--primary);background:#fff;color:var(--primary);border-radius:9px;padding:9px 16px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .copy-btn:hover{background:var(--primary);color:#fff}
+
+  /* 步骤 */
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:12px}
+  .flow .node{background:var(--chip);color:var(--primary);border-radius:999px;padding:4px 12px;font-weight:600}
+  .flow .arrow{color:var(--ink-2)}
+  .step{margin-top:8px}
+  .step-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .step-table th,.step-table td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+  .step-table th{background:#f8fafc;color:var(--ink-2);font-weight:600}
+  .step-table td.mono,.step-table th.mono{font-family:var(--mono)}
+  .step-table tr.sum td{background:#f0fdfa;font-weight:700;color:var(--ok)}
+  .formula{background:#f8fafc;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-family:var(--mono);font-size:13px;color:var(--ink);word-break:break-all;margin-top:10px}
+  .note{font-size:12px;color:var(--ink-2);margin-top:8px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){
+    .io-grid{grid-template-columns:1fr;align-items:stretch}
+    .swap{justify-self:center;transform:rotate(90deg)}
+    .two-col{grid-template-columns:1fr}
+  }
+  .hidden{display:none}
+  footer{text-align:center;color:var(--ink-2);font-size:12px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>进制转换器 <span style="font-size:18px;font-weight:400;opacity:.85">Radix Converter</span></h1>
+    <p>支持 2–36 进制互转，逐步展示「位权展开 → 除基取余 / 乘基取整」的完整转换过程，帮助理解计算机中的进位制原理。</p>
+    <span class="hero-badge">计算机科学基础概念可视化 · 综合实验</span>
+  </header>
+
+  <!-- 输入 -->
+  <section class="card">
+    <h2><span class="num">1</span>输入数字与进制</h2>
+    <div class="io-grid">
+      <div class="field">
+        <label>源进制（数字当前的进制）</label>
+        <select id="fromBase"></select>
+      </div>
+      <button class="swap" id="swapBtn" title="交换进制">⇄</button>
+      <div class="field">
+        <label>目标进制（想转换成的进制）</label>
+        <select id="toBase"></select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>输入数字（支持整数与小数，如 1011.01、FF、3A7）</label>
+      <input id="numInput" type="text" placeholder="例如：1011.01" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="quick">
+      <span>快捷：</span>
+      <button class="chip" data-b="2">二进制 (2)</button>
+      <button class="chip" data-b="8">八进制 (8)</button>
+      <button class="chip" data-b="10">十进制 (10)</button>
+      <button class="chip" data-b="16">十六进制 (16)</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="convertBtn">开始转换</button>
+      <button class="btn btn-ghost" id="resetBtn">重置</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="card hidden" id="resultCard">
+    <h2><span class="num">2</span>转换结果</h2>
+    <div class="result-box">
+      <div>
+        <div class="result-val" id="resultVal"></div>
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+      <button class="copy-btn" id="copyBtn">复制结果</button>
+    </div>
+  </section>
+
+  <!-- 步骤 -->
+  <section class="card hidden" id="stepsCard">
+    <h2><span class="num">3</span>详细转换步骤</h2>
+    <div class="flow">
+      <span class="node" id="flowSrc">源进制</span>
+      <span class="arrow">→</span>
+      <span class="node" style="background:#ecfeff;color:var(--accent)">十进制（中间桥梁）</span>
+      <span class="arrow">→</span>
+      <span class="node" id="flowDst">目标进制</span>
+    </div>
+
+    <div class="two-col">
+      <div class="step">
+        <h3>① 源进制 → 十进制：位权展开求和</h3>
+        <div id="expansionArea"></div>
+      </div>
+      <div class="step">
+        <h3>② 十进制 → 目标进制</h3>
+        <div id="toTargetArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>进制转换器 · 支持 2–36 进制 · 整数采用任意精度计算，小数采用有理数精确转换</footer>
+</div>
+
+<!-- 先加载核心计算模块，再加载事件交互模块 -->
+<script src="core.js"></script>
+<script src="events.js"></script>
+</body>
+</html>

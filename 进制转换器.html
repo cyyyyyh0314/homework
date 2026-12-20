@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html data-page-node-id="6kg6bS9MWuOKcn4abl0wgV" lang="zh-CN">
+<head data-page-node-id="DVMqPeHGZp0fXg2nvYzCZs">
+<script data-page-node-id="kCT0vTszABGxUTPR4u4vWl" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="5KmHhi0adl13m0JaKJKhQP" charset="UTF-8">
+<meta data-page-node-id="AK5lttZXZR8jk8MrubSUV2" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="iIy6a5Fy0M4maFZCrJX60B" data-pnid-children="9O1ZdSIBYadEC6H5LEhLur">进制转换器 · 计算机科学基础概念可视化</title>
+<style data-page-node-id="vYFNIgJAdo7cBw9UpMzCnM" data-pnid-children="XQiNcPlVlXnr5A8XZnyxwa">
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --ink:#1e293b;
+    --ink-2:#64748b;
+    --line:#e2e8f0;
+    --primary:#4f46e5;
+    --primary-d:#4338ca;
+    --accent:#0891b2;
+    --ok:#059669;
+    --warn:#dc2626;
+    --chip:#eef2ff;
+    --shadow:0 8px 30px rgba(15,23,42,.08);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+
+  /* 头部 */
+  header.hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#0891b2 100%);color:#fff;border-radius:20px;padding:30px 34px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:rgba(255,255,255,.08);border-radius:50%}
+  header.hero h1{margin:0;font-size:28px;letter-spacing:.5px}
+  header.hero p{margin:8px 0 0;opacity:.9;font-size:14px}
+  .hero-badge{display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:999px;font-size:12px}
+
+  /* 卡片 */
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:24px;margin-top:20px;border:1px solid var(--line)}
+  .card h2{margin:0 0 18px;font-size:17px;display:flex;align-items:center;gap:10px}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--chip);color:var(--primary);font-size:13px;font-weight:700}
+  .card h3{margin:22px 0 10px;font-size:14px;color:var(--ink-2);font-weight:600}
+
+  /* 输入区 */
+  .io-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end}
+  .field label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+  .field select,.field input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink);outline:none;transition:.2s}
+  .field select:focus,.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .field input{font-family:var(--mono);letter-spacing:.5px}
+  .swap{height:46px;width:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--primary);font-size:18px;transition:.2s}
+  .swap:hover{background:var(--chip);transform:rotate(180deg)}
+  .quick{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .quick span{font-size:12px;color:var(--ink-2);margin-right:2px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink-2);transition:.2s}
+  .chip:hover,.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-d)}
+  .btn-ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+  .err{color:var(--warn);font-size:13px;margin-top:12px;min-height:20px}
+
+  /* 结果 */
+  .result-box{background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1.5px solid #c7d2fe;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .result-val{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--primary-d);word-break:break-all;line-height:1.3}
+  .result-val sub{font-size:14px;color:var(--ink-2);font-weight:600}
+  .result-meta{font-size:12px;color:var(--ink-2);margin-top:6px}
+  .copy-btn{border:1.5px solid var(--primary);background:#fff;color:var(--primary);border-radius:9px;padding:9px 16px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .copy-btn:hover{background:var(--primary);color:#fff}
+
+  /* 步骤 */
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:12px}
+  .flow .node{background:var(--chip);color:var(--primary);border-radius:999px;padding:4px 12px;font-weight:600}
+  .flow .arrow{color:var(--ink-2)}
+  .step{margin-top:8px}
+  .step-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .step-table th,.step-table td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+  .step-table th{background:#f8fafc;color:var(--ink-2);font-weight:600}
+  .step-table td.mono,.step-table th.mono{font-family:var(--mono)}
+  .step-table tr.sum td{background:#f0fdfa;font-weight:700;color:var(--ok)}
+  .formula{background:#f8fafc;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-family:var(--mono);font-size:13px;color:var(--ink);word-break:break-all;margin-top:10px}
+  .note{font-size:12px;color:var(--ink-2);margin-top:8px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){
+    .io-grid{grid-template-columns:1fr;align-items:stretch}
+    .swap{justify-self:center;transform:rotate(90deg)}
+    .two-col{grid-template-columns:1fr}
+  }
+  .hidden{display:none}
+  footer{text-align:center;color:var(--ink-2);font-size:12px;margin-top:28px}
+</style>
+</head>
+<body data-page-node-id="9a6s88Ln6CBbctGgxyjuZJ">
+<div data-page-node-id="ezI2UfKaQQzv7w3y7GBm8a" class="wrap">
+
+  <header data-page-node-id="aQhXTZR9GAGVVQJsPlEgmu" class="hero">
+    <h1 data-page-node-id="2EswARd9I5mqW4z1UE57v0"><!--pnid:6QBhXrlpO8wCswjZardkh9-->进制转换器 <span data-page-node-id="I6PQ9xEnvbiYPtX7UnXgjB" style="font-size:18px; font-weight:400; opacity:.85"><!--pnid:thBrGNP8kxP78diJYSg67O-->Radix Converter</span></h1>
+    <p data-page-node-id="Nivbz8C0UZ1mCurVS2Rj31"><!--pnid:HgV76JMc1zrSbrLhkkDiy6-->支持 2–36 进制互转，逐步展示「位权展开 → 除基取余 / 乘基取整」的完整转换过程，帮助理解计算机中的进位制原理。</p>
+    <span data-page-node-id="Cm1tcAMhXGVc7A2Cp7u7gc" class="hero-badge"><!--pnid:fmmmI4C1EdhUwBcGAiHOOG-->计算机科学基础概念可视化 · 综合实验</span>
+  </header>
+
+  <!--pnid:72wtahoZFkgrLabDNls29v--><!-- 输入 -->
+  <section data-page-node-id="Csf4PZtq3xA1nhiIYDrJk4" class="card">
+    <h2 data-page-node-id="9vGYwUJG21A9ZW1vdk1Mdd"><span data-page-node-id="774zOcGJL1hplONHRdE0Z5" class="num"><!--pnid:ybPa7Dp0sDPcuntUtsn0iS-->1</span><!--pnid:pjXaBN50ab4PHmNvTefYeY-->输入数字与进制</h2>
+    <div data-page-node-id="6BewpCqXlRq0DMTkvTiqLP" class="io-grid">
+      <div data-page-node-id="yDO5PxeIcU5jLkr8b5VxGN" class="field">
+        <label data-page-node-id="jGHcEzGtBWfAqcZPNooYfo"><!--pnid:evNDGYK9WuzlpX0NMNsBuy-->源进制（数字当前的进制）</label>
+        <select data-page-node-id="vYtmCXmBKxFCOLunIo0FYD" id="fromBase"></select>
+      </div>
+      <button data-page-node-id="fkJBiKEjJKs9fdikUmuqEl" class="swap" id="swapBtn" title="交换进制"><!--pnid:ziPFq2xQF6Sm5k9LOJBJXc-->⇄</button>
+      <div data-page-node-id="QQQvI5MtGzNegX62uZMjnM" class="field">
+        <label data-page-node-id="qBgzpPUnpf0CzESO7Y0yWd"><!--pnid:PYmm4pN0wOotfkBriuFwln-->目标进制（想转换成的进制）</label>
+        <select data-page-node-id="SSIo6vpud5oFMJH3QvAguy" id="toBase"></select>
+      </div>
+    </div>
+    <div data-page-node-id="MVJP995uYcJQYGltSRkJY3" class="field" style="margin-top:16px">
+      <label data-page-node-id="xvhxGnIVzLjDRVPeejqRFc"><!--pnid:lbYKdvW0xVzh5kAmZCmTLm-->输入数字（支持整数与小数，如 1011.01、FF、3A7）</label>
+      <input data-page-node-id="haQkmiq42W91FRDPO7gNZF" autocomplete="off" id="numInput" placeholder="例如：1011.01" spellcheck="false" type="text">
+    </div>
+    <div data-page-node-id="zIiVozkraSoUQas2Y5yU14" class="quick">
+      <span data-page-node-id="dcl2e1ziPq5pQtjMGW0lJO"><!--pnid:w5Sa9ppXOLxlQiFpPOlDJr-->快捷：</span>
+      <button data-page-node-id="7p9tEzidn7AK4nUJJYyp7B" class="chip" data-b="2"><!--pnid:jEyd357OMWhXBpySmok5B4-->二进制 (2)</button>
+      <button data-page-node-id="rGMfVzlyXmJCWZdFN6wj3b" class="chip" data-b="8"><!--pnid:Xvr99UEFRYqckQQ3pxrzvN-->八进制 (8)</button>
+      <button data-page-node-id="xCLazADAGBV6BTKp9pgEkt" class="chip" data-b="10"><!--pnid:T0FmjnYgkFcaeI5Bk1MEfS-->十进制 (10)</button>
+      <button data-page-node-id="XvsAozQZ0rhV2PuLYjTwnP" class="chip" data-b="16"><!--pnid:M1sCqhvTkNc4G2EeZM5WfZ-->十六进制 (16)</button>
+    </div>
+    <div data-page-node-id="yRUttMmE1zfNHMe8daGFKX" class="err" id="err"></div>
+    <div data-page-node-id="nyR5bnlZEgT8u4lwg4lFEq" class="actions">
+      <button data-page-node-id="L8ZgvVwx2TCp5BCn4FHNPq" class="btn btn-primary" id="convertBtn"><!--pnid:mTEOJUSU72j9flWmXmrmWw-->开始转换</button>
+      <button data-page-node-id="nECSKZy6SYti1AmURYw5SE" class="btn btn-ghost" id="resetBtn"><!--pnid:7lBQjYyhGaoi1F0N3mzpqr-->重置</button>
+    </div>
+  </section>
+
+  <!--pnid:D17CEMNn0QZhutKev5zX4s--><!-- 结果 -->
+  <section data-page-node-id="HcjW5YkfkYxv67YHKdN67j" class="card hidden" id="resultCard">
+    <h2 data-page-node-id="Jek0Mb4lwu8p9ysUAOhGxR"><span data-page-node-id="38UWCCkUxSy5zuPjok7bS2" class="num"><!--pnid:4tdIXEztX9I46E2FqTI0Ne-->2</span><!--pnid:Wzr8r7XkIQx4pcdr3rVuUE-->转换结果</h2>
+    <div data-page-node-id="9Xb5ZvFxtVVRQkpQf1HzOd" class="result-box">
+      <div data-page-node-id="hhDGWLi5IqO52VBuF4vjgv">
+        <div data-page-node-id="rWgHbSCLx02GiQMPUJycxG" class="result-val" id="resultVal"></div>
+        <div data-page-node-id="eCDrJ73X5eCQwNbB5JQFPz" class="result-meta" id="resultMeta"></div>
+      </div>
+      <button data-page-node-id="paUuRQfy1wl1dF9myHYZNR" class="copy-btn" id="copyBtn"><!--pnid:cLAmpdHi49DJBIBkviIpg2-->复制结果</button>
+    </div>
+  </section>
+
+  <!--pnid:jXNbO5GBeimZQgsk9KcQtF--><!-- 步骤 -->
+  <section data-page-node-id="qRgSckUwxknJXI8cBn28k6" class="card hidden" id="stepsCard">
+    <h2 data-page-node-id="h6mWVmP6rPhBK5RrDUBK9S"><span data-page-node-id="r2rr1LHUtfnSQcQSlMY7kW" class="num"><!--pnid:6JEZk4owaDI0tdeMPSUhRd-->3</span><!--pnid:cq5xWleHVekn8NnbCI33GE-->详细转换步骤</h2>
+    <div data-page-node-id="Y4YrmX8j9JgxmMFkhZA3lF" class="flow">
+      <span data-page-node-id="BAEzGFJMivUmQO75pg0LJK" class="node" id="flowSrc"><!--pnid:PHE5Mw03QHrF2adP5OZDdD-->源进制</span>
+      <span data-page-node-id="nzT3iTrw2mep2YndvFv7ob" class="arrow"><!--pnid:bCMfFP4MiTKhCEOxvSoQUl-->→</span>
+      <span data-page-node-id="vklMyC0Rxw1AQvX2arEkbs" class="node" style="background:#ecfeff; color:var(--accent)"><!--pnid:IbNZiqshcxrKLGjzVLA7Sm-->十进制（中间桥梁）</span>
+      <span data-page-node-id="ddv4Q9HW3zGXAU1KU9SGMQ" class="arrow"><!--pnid:PxGUCTLeRK1KbsB38Rfp1i-->→</span>
+      <span data-page-node-id="kVFiP950MbLmota78QqPdp" class="node" id="flowDst"><!--pnid:H1YMfYDlhsQQayLMPwXo7G-->目标进制</span>
+    </div>
+
+    <div data-page-node-id="ulRE3Cz4htCDGOQoa3r3Nv" class="two-col">
+      <div data-page-node-id="CrQcXWnLzZqmkLjusBMoxP" class="step">
+        <h3 data-page-node-id="S2BnwRiYIo663Rhyf63ssB"><!--pnid:GyskZosavw90FechGGN5E0-->① 源进制 → 十进制：位权展开求和</h3>
+        <div data-page-node-id="a20GR2O0ga1CJUjq9J4RrI" id="expansionArea"></div>
+      </div>
+      <div data-page-node-id="tQnUcr2vGLl9lGQItZPA5D" class="step">
+        <h3 data-page-node-id="DfAVQHygkOsGBasm8Ut8cI"><!--pnid:Fuyr00kFjTcTEU12b3Pfv7-->② 十进制 → 目标进制</h3>
+        <div data-page-node-id="Vf2MkPGZOAfsefMLu7cJPd" id="toTargetArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer data-page-node-id="z4NlhFYBmZJCvnCm0MG0GD"><!--pnid:DHatZ9iCfRECm1b2Zy7Lqt-->进制转换器 · 支持 2–36 进制 · 整数采用任意精度计算，小数采用有理数精确转换</footer>
+</div>
+
+<script data-page-node-id="YvyrIKAhwkyNTthqXQUwWh" data-pnid-children="6guc9Du9GacUEYl9ecvlau">
+/* =========================================================
+   核心逻辑：任意进制转换器（支持整数与小数）
+   - 字符表：0-9 A-Z，最大支持 36 进制
+   - 解析：源进制数 → 有理数 {num/den}（BigInt 保证精度）
+   - 输出：有理数 → 目标进制字符串
+   - 步骤：位权展开、除基取余、乘基取整
+   ========================================================= */
+const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function digitValue(ch){ return DIGITS.indexOf(ch.toUpperCase()); }
+
+/* 解析输入为有理数 num/den，并保留原始整数/小数位用于展示 */
+function parseNumber(str, base){
+  str = str.trim().toUpperCase();
+  if(!str) throw new Error("请输入要转换的数字");
+  let negative = false;
+  if(str[0] === "-"){ negative = true; str = str.slice(1); }
+  else if(str[0] === "+"){ str = str.slice(1); }
+  if(!str) throw new Error("请输入有效的数字");
+  if((str.match(/\./g) || []).length > 1) throw new Error("小数点只能有一个");
+
+  for(const ch of str){
+    if(ch === ".") continue;
+    const v = digitValue(ch);
+    if(v < 0 || v >= base) throw new Error('字符 "' + ch + '" 在 ' + base + " 进制中无效");
+  }
+
+  const parts = str.split(".");
+  const intPart = parts[0] || "0";
+  const fracRaw = parts.length > 1 ? parts[1] : "";
+
+  const B = BigInt(base);
+  let intVal = 0n;
+  for(const ch of intPart) intVal = intVal * B + BigInt(digitValue(ch));
+
+  let num, den;
+  if(fracRaw){
+    let fracNum = 0n, power = 1n;
+    for(let i = fracRaw.length - 1; i >= 0; i--){
+      fracNum += BigInt(digitValue(fracRaw[i])) * power;
+      power *= B;
+    }
+    den = power;                 // base ^ 小数位数
+    num = intVal * den + fracNum;
+  }else{
+    num = intVal; den = 1n;
+  }
+  return {negative, intPart, fracRaw, num, den};
+}
+
+/* 有理数转目标进制（整数：除基取余；小数：乘基取整） */
+function toBaseString(num, den, base, maxFrac){
+  const B = BigInt(base);
+  let intVal = num / den;
+  let rem = num % den;
+
+  let intStr = "";
+  let n = intVal;
+  while(n > 0n){ intStr = DIGITS[Number(n % B)] + intStr; n /= B; }
+  if(intStr === "") intStr = "0";
+
+  let fracStr = "";
+  const fracSteps = [];
+  let cnt = 0;
+  while(rem !== 0n && cnt < maxFrac){
+    const before = rem;
+    rem *= B;
+    const d = rem / den;
+    rem = rem % den;
+    fracStr += DIGITS[Number(d)];
+    fracSteps.push({before, after:rem, carry:d, base});
+    cnt++;
+  }
+  return {intStr, fracStr, fracSteps, repeating: rem !== 0n};
+}
+
+/* 整数部分除基取余的每一步 */
+function divisionSteps(intVal, base){
+  const B = BigInt(base), steps = [];
+  let n = intVal;
+  while(n > 0n){
+    const q = n / B, r = n % B;
+    steps.push({n, q, r});
+    n = q;
+  }
+  return steps;
+}
+
+/* 位权展开的每一项 */
+function expansionTerms(intPart, fracRaw, base){
+  const terms = [];
+  for(let i = 0; i < intPart.length; i++){
+    const pos = intPart.length - 1 - i;
+    const d = digitValue(intPart[i]);
+    terms.push({digit:intPart[i], pos, weight:base + "^" + pos, value:(BigInt(d) * (BigInt(base) ** BigInt(pos))).toString()});
+  }
+  for(let j = 0; j < fracRaw.length; j++){
+    const d = digitValue(fracRaw[j]);
+    terms.push({digit:fracRaw[j], pos:-(j + 1), weight:"1/" + base + "^" + (j + 1), value:d + "/" + base + "^" + (j + 1)});
+  }
+  return terms;
+}
+
+/* 有理数转十进制字符串（用于展示中间结果） */
+function rationalToDecimal(num, den, maxFrac){
+  const intVal = num / den;
+  let rem = num % den;
+  let s = intVal.toString();
+  if(rem === 0n) return s;
+  s += ".";
+  let cnt = 0;
+  while(rem !== 0n && cnt < maxFrac){
+    rem *= 10n;
+    s += (rem / den).toString();
+    rem %= den;
+    cnt++;
+  }
+  return s;
+}
+
+/* ---------- DOM 与交互 ---------- */
+const $ = id => document.getElementById(id);
+const fromBase = $("fromBase"), toBase = $("toBase"), numInput = $("numInput");
+
+for(let b = 2; b <= 36; b++){
+  for(const sel of [fromBase, toBase]){
+    const o = document.createElement("option");
+    o.value = b; o.textContent = b + " 进制";
+    sel.appendChild(o);
+  }
+}
+fromBase.value = "10"; toBase.value = "2";
+
+function setActiveChip(b){
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", Number(c.dataset.b) === b));
+}
+setActiveChip(10);
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    fromBase.value = chip.dataset.b;
+    setActiveChip(Number(chip.dataset.b));
+    numInput.focus();
+  });
+});
+fromBase.addEventListener("change", () => setActiveChip(Number(fromBase.value)));
+$("swapBtn").addEventListener("click", () => {
+  const t = fromBase.value; fromBase.value = toBase.value; toBase.value = t;
+  setActiveChip(Number(fromBase.value));
+});
+$("resetBtn").addEventListener("click", () => {
+  numInput.value = ""; $("err").textContent = "";
+  $("resultCard").classList.add("hidden"); $("stepsCard").classList.add("hidden");
+});
+numInput.addEventListener("keydown", e => { if(e.key === "Enter") convert(); });
+$("convertBtn").addEventListener("click", convert);
+
+let currentResult = "";
+
+function convert(){
+  $("err").textContent = "";
+  const fb = Number(fromBase.value), tb = Number(toBase.value);
+  try{
+    const parsed = parseNumber(numInput.value, fb);
+    const {negative, intPart, fracRaw, num, den} = parsed;
+
+    const out = toBaseString(num, den, tb, 16);
+    const sign = negative && (num !== 0n) ? "-" : "";
+    const result = sign + out.intStr + (out.fracStr ? "." + out.fracStr : "");
+    currentResult = result;
+
+    // 结果展示
+    $("resultVal").innerHTML = result.replace(/</g, "&lt;") + "<sub>(" + tb + ")</sub>";
+    const dec = (negative ? "-" : "") + rationalToDecimal(num, den, 12);
+    $("resultMeta").textContent = "十进制中间值：" + dec + (out.repeating ? "（小数为近似值，可能无限循环）" : "");
+    $("resultCard").classList.remove("hidden");
+
+    // 流程标签
+    $("flowSrc").textContent = fb + " 进制";
+    $("flowDst").textContent = tb + " 进制";
+
+    renderExpansion(intPart, fracRaw, fb, num, den);
+    renderToTarget(num, den, fb, tb, out);
+    $("stepsCard").classList.remove("hidden");
+  }catch(e){
+    $("err").textContent = "✗ " + e.message;
+    $("resultCard").classList.add("hidden");
+    $("stepsCard").classList.add("hidden");
+  }
+}
+
+function renderExpansion(intPart, fracRaw, fb, num, den){
+  const terms = expansionTerms(intPart, fracRaw, fb);
+  let html = '<table class="step-table"><thead><tr><th>数字</th><th>位置</th><th>位权</th><th>该位数值（十进制）</th></tr></thead><tbody>';
+  for(const t of terms){
+    html += '<tr><td class="mono">' + t.digit + '</td><td>' + t.pos + '</td><td class="mono">' + t.weight + '</td><td class="mono">' + t.value + '</td></tr>';
+  }
+  html += '<tr class="sum"><td colspan="3">求和 = 十进制值</td><td class="mono">' + rationalToDecimal(num, den, 12) + '</td></tr>';
+  html += '</tbody></table>';
+  let formula = "";
+  if(!fracRaw){
+    formula = terms.map(t => t.digit + "×" + t.weight).join(" + ") + " = " + rationalToDecimal(num, den, 12);
+  }
+  html += '<div class="note">' + (fracRaw ? "小数部分按 1/base^n 的位权展开后求和。" : "每位数字 × 位权，再求和即得十进制值。") + '</div>';
+  if(formula) html += '<div class="formula">' + formula + '</div>';
+  $("expansionArea").innerHTML = html;
+}
+
+function renderToTarget(num, den, fb, tb, out){
+  let html = "";
+  const intVal = num / den;
+  const rem = num % den;
+
+  // 整数部分：除基取余
+  if(intVal > 0n){
+    const steps = divisionSteps(intVal, tb);
+    html += '<div class="note" style="margin-top:0"><b>整数部分 ' + intVal.toString() + ' → ' + tb + ' 进制（除基取余，余数倒序）</b></div>';
+    html += '<table class="step-table"><thead><tr><th>被除数</th><th>÷ ' + tb + ' = 商</th><th>余数</th></tr></thead><tbody>';
+    for(const s of steps){
+      html += '<tr><td class="mono">' + s.n.toString() + '</td><td class="mono">' + s.q.toString() + '</td><td class="mono">' + DIGITS[Number(s.r)] + '</td></tr>';
+    }
+    html += '</tbody></table>';
+    html += '<div class="formula">余数倒序读取 → ' + out.intStr + '</div>';
+  }else{
+    html += '<div class="note" style="margin-top:0"><b>整数部分为 0</b></div>';
+  }
+
+  // 小数部分：乘基取整
+  if(out.fracSteps.length){
+    html += '<div class="note"><b>小数部分 → ' + tb + ' 进制（乘基取整，整数正序）</b></div>';
+    html += '<table class="step-table"><thead><tr><th>当前小数</th><th>× ' + tb + '</th><th>取整</th><th>剩余小数</th></tr></thead><tbody>';
+    for(const s of out.fracSteps){
+      const before = rationalToDecimal(s.before, den, 8);
+      const after = rationalToDecimal(s.after, den, 8);
+      html += '<tr><td class="mono">' + before + '</td><td class="mono">×' + tb + '</td><td class="mono">' + DIGITS[Number(s.carry)] + '</td><td class="mono">' + after + '</td></tr>';
+    }
+    html += '</tbody></table>';
+    html += '<div class="formula">整数正序读取 → .' + out.fracStr + (out.repeating ? "（开始循环）" : "") + '</div>';
+  }
+
+  $("toTargetArea").innerHTML = html;
+}
+
+/* 复制结果 */
+$("copyBtn").addEventListener("click", async () => {
+  try{
+    await navigator.clipboard.writeText(currentResult);
+    $("copyBtn").textContent = "已复制 ✓";
+    setTimeout(() => { $("copyBtn").textContent = "复制结果"; }, 1500);
+  }catch(e){
+    $("copyBtn").textContent = "请手动复制";
+    setTimeout(() => { $("copyBtn").textContent = "复制结果"; }, 1500);
+  }
+});
+
+/* 初始示例 */
+numInput.value = "1011.01";
+fromBase.value = "2"; toBase.value = "10"; setActiveChip(2);
+convert();
+</script>
+</body>
+</html>
